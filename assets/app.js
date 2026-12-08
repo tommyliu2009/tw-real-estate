@@ -14,7 +14,7 @@ const state = { county: '全國', range: 10 };
 /* ---------- helpers ---------- */
 const $ = (s) => document.querySelector(s);
 const fmt = (v, d = 0) => v == null || isNaN(v) ? '—' : Number(v).toLocaleString('zh-TW', { minimumFractionDigits: d, maximumFractionDigits: d });
-const sgn = (v, d = 1, unit = '%') => v == null || isNaN(v) ? '—' : `${v > 0 ? '▲' : v < 0 ? '▼' : '■'} ${fmt(Math.abs(v), d)}${unit}`;
+const sgn = (v, d = 1, unit = '%') => v == null || isNaN(v) ? '—' : (Math.abs(v) < 0.5 * 10 ** -d ? `■ ${fmt(0, d)}${unit}` : `${v > 0 ? '▲' : '▼'} ${fmt(Math.abs(v), d)}${unit}`);
 const cls = (v) => v == null || isNaN(v) || Math.abs(v) < 0.05 ? 'flat' : v > 0 ? 'up' : 'down';
 const keys = (o) => Object.keys(o || {}).sort();
 const startYear = () => new Date().getFullYear() - state.range;
