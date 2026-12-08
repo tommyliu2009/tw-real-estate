@@ -15,6 +15,8 @@ $status = [ordered]@{ started = (Get-Date).ToString('s'); ok = $false; problems 
 function Write-Log($msg) { "{0:yyyy-MM-dd HH:mm:ss} {1}" -f (Get-Date), $msg | Out-File $log -Append -Encoding utf8 }
 
 Set-Location $repo
+[Console]::OutputEncoding = [Text.Encoding]::UTF8   # python prints UTF-8
+$env:PYTHONIOENCODING = 'utf-8'
 Write-Log '--- start'
 & $git pull --rebase --quiet origin main 2>&1 | ForEach-Object { Write-Log "git pull: $_" }
 

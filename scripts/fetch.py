@@ -258,8 +258,10 @@ def lvr_update() -> tuple[list[list], dict]:
         if blob[:2] == b"PK":
             z = zipfile.ZipFile(io.BytesIO(blob))
             bt = z.read("build_time.xml").decode("utf-8", "replace") if "build_time.xml" in z.namelist() else ""
-            m = re.search(r"(\d{3})[/\-]?(\d{2})[/\-]?(\d{2})", bt)
-            tag = f"{int(m.group(1)) + 1911}{m.group(2)}{m.group(3)}" if m else TODAY.strftime("%Y%m%d")
+            m = re.search(r"(\d{3})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日", bt)
+            if not m:
+                raise RuntimeError(f"cannot read batch date from build_time.xml: {bt[:120]!r}")
+            tag = f"{int(m.group(1)) + 1911}{int(m.group(2)):02d}{int(m.group(3)):02d}"  # registration start date
             f = LVR_CACHE / f"cur_{tag}.json.gz"
             if not f.exists():
                 recs = parse_lvr_zip(blob)
