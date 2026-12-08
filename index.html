@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>台灣不動產市場觀察</title>
+<meta name="description" content="以官方開放資料追蹤台灣房市：實價登錄房價、買賣移轉棟數、建照使照供給、房貸利率與餘額、租金收益率、法拍與營建股，每日自動更新。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d3b4f'/%3E%3Cpath d='M6 17 16 8l10 9v9H6z' fill='%23f6f3ec'/%3E%3Crect x='13' y='19' width='6' height='7' fill='%23c8442f'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css?v=5">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.6.0/echarts.min.js" defer></script>
+<script src="assets/app.js?v=5" defer></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="#top"><span class="logo" aria-hidden="true"></span>台灣不動產市場觀察 <small>TW REAL ESTATE WATCH</small></a>
+    <nav class="nav">
+      <a href="#overview">總覽</a><a href="#price">房價</a><a href="#volume">交易量</a><a href="#supply">供給</a>
+      <a href="#finance">資金</a><a href="#rent">租賃</a><a href="#stress">結構與壓力</a><a href="#stock">營建股</a>
+      <a href="#table">縣市總表</a><a href="#about">資料說明</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="top">
+  <section class="hero">
+    <div>
+      <h1>台灣不動產市場觀察</h1>
+      <p class="lede">把散在內政部、央行、證交所與地方政府的房市指標，整理成一頁看懂的儀表板。價、量、供給、資金、租金、壓力六個面向，全部來自官方開放資料，每天自動更新。</p>
+    </div>
+    <div class="controls">
+      <label>縣市 <select id="county"></select></label>
+      <label>期間 <select id="range"><option value="5">近 5 年</option><option value="10" selected>近 10 年</option><option value="99">全部</option></select></label>
+      <div class="stamp" id="stamp">資料載入中…</div>
+    </div>
+  </section>
+
+  <section id="overview" class="sec">
+    <h2>總覽 <small>市場溫度</small></h2>
+    <div class="kpis" id="kpis"></div>
+    <div class="grid2">
+      <div class="card">
+        <h3>本期解讀</h3>
+        <ul class="reading" id="reading"></ul>
+        <p class="note">依規則自動產生，僅描述資料，不構成投資建議。</p>
+      </div>
+      <div class="card">
+        <h3>縣市量價象限 <small>買賣棟數年增率 × 中位單價年增率（近四季對前四季）</small></h3>
+        <div class="chart tall" id="c-quad"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="price" class="sec">
+    <h2>房價 <small>實價登錄 住宅類 中位數</small></h2>
+    <div class="grid2">
+      <div class="card"><h3 data-county>中位單價：成屋 vs 預售 <small>萬元／坪，已扣車位</small></h3><div class="chart" id="c-price-county"></div></div>
+      <div class="card"><h3 data-county>新成屋 vs 中古屋 <small>屋齡 ≤5 年 vs >5 年，萬元／坪</small></h3><div class="chart" id="c-price-age"></div></div>
+      <div class="card"><h3>六都中位單價 <small>成屋，萬元／坪，季</small></h3><div class="chart" id="c-price-six"></div></div>
+      <div class="card"><h3>全國各建物型態 <small>萬元／坪，季</small></h3><div class="chart" id="c-price-type"></div></div>
+      <div class="card"><h3 data-county>中位總價 <small>萬元，成屋 vs 預售</small></h3><div class="chart" id="c-total"></div></div>
+      <div class="card"><h3>臺北市住宅價格月指數 <small>臺北市地政局，官方指數</small></h3><div class="chart" id="c-tpe"></div></div>
+      <div class="card wide"><h3>都市地價指數 <small>內政部，半年，最新一期 vs 前一年同期 %</small></h3><div class="chart" id="c-land"></div></div>
+    </div>
+  </section>
+
+  <section id="volume" class="sec">
+    <h2>交易量 <small>建物買賣移轉登記棟數</small></h2>
+    <div class="grid2">
+      <div class="card"><h3 data-county>每月買賣移轉棟數 <small>棟</small></h3><div class="chart" id="c-vol"></div></div>
+      <div class="card"><h3 data-county>近 12 個月累計 年增率 <small>%</small></h3><div class="chart" id="c-vol-yoy"></div></div>
+      <div class="card wide"><h3>各縣市近 12 個月買賣棟數 <small>棟，與前 12 個月比較</small></h3><div class="chart tall" id="c-vol-county"></div></div>
+    </div>
+  </section>
+
+  <section id="supply" class="sec">
+    <h2>供給 <small>建照（未來）→ 使照（完工）→ 第一次登記（交屋）</small></h2>
+    <div class="grid2">
+      <div class="card"><h3 data-county>住宅類建照與使照 <small>樓地板面積，近 12 個月累計，萬平方公尺</small></h3><div class="chart" id="c-permit"></div></div>
+      <div class="card"><h3 data-county>建物所有權第一次登記 <small>棟，近 12 個月累計（新屋完工交屋量）</small></h3><div class="chart" id="c-first"></div></div>
+      <div class="card"><h3 data-county>預售屋 vs 成屋 成交筆數 <small>實價登錄，季</small></h3><div class="chart" id="c-presale-n"></div></div>
+      <div class="card"><h3>各縣市住宅建照 <small>近 12 個月樓地板面積 年增率 %</small></h3><div class="chart" id="c-permit-county"></div></div>
+    </div>
+  </section>
+
+  <section id="finance" class="sec">
+    <h2>資金 <small>房貸、建築貸款與利率</small></h2>
+    <div class="grid2">
+      <div class="card"><h3>房貸利率與長期利率 <small>% 年息</small></h3><div class="chart" id="c-rate"></div></div>
+      <div class="card"><h3>五大銀行新承做購屋貸款金額 <small>億元／月</small></h3><div class="chart" id="c-newloan"></div></div>
+      <div class="card"><h3>購置住宅貸款 vs 建築貸款 餘額年增率 <small>%</small></h3><div class="chart" id="c-loan-yoy"></div></div>
+      <div class="card"><h3>購置住宅貸款餘額 <small>兆元</small></h3><div class="chart" id="c-loan-bal"></div></div>
+      <div class="card wide"><h3>各縣市估算月付金 <small>中位總價 × 八成貸款、30 年本息平均攤還、五大銀行最新房貸利率（元／月）</small></h3><div class="chart tall" id="c-payment"></div></div>
+    </div>
+  </section>
+
+  <section id="rent" class="sec">
+    <h2>租賃 <small>實價登錄 住宅整戶出租</small></h2>
+    <div class="grid2">
+      <div class="card"><h3 data-county>中位租金 <small>元／坪／月，季</small></h3><div class="chart" id="c-rent"></div><p class="note">2023 年起包租代管與租賃申報範圍擴大，大量較低租金的物件加入樣本，全國中位數下滑主要反映樣本組成改變，請以單一縣市或近年趨勢判讀。</p></div>
+      <div class="card"><h3 data-county>毛租金收益率 <small>中位租金 × 12 ÷ 中位單價，%</small></h3><div class="chart" id="c-yield"></div></div>
+      <div class="card wide"><h3>各縣市毛租金收益率 <small>近四季，%</small></h3><div class="chart tall" id="c-yield-county"></div></div>
+    </div>
+  </section>
+
+  <section id="stress" class="sec">
+    <h2>結構與壓力 <small>拍賣、繼承、贈與、信託</small></h2>
+    <div class="grid2">
+      <div class="card"><h3 data-county>拍賣移轉棟數 <small>棟，近 12 個月累計（法拍壓力）</small></h3><div class="chart" id="c-auction"></div></div>
+      <div class="card"><h3 data-county>非買賣移轉占比 <small>繼承／贈與／信託 占全部移轉，近 12 個月 %</small></h3><div class="chart" id="c-nonsale"></div></div>
+      <div class="card"><h3 data-county>預售屋溢價 <small>預售中位單價 ÷ 成屋中位單價 − 1，%</small></h3><div class="chart" id="c-age"></div></div>
+      <div class="card"><h3>全國中位坪數 <small>成屋 vs 預售，坪（不含車位）</small></h3><div class="chart" id="c-area"></div></div>
+    </div>
+  </section>
+
+  <section id="stock" class="sec">
+    <h2>營建股 <small>臺灣證券交易所 建材營造類指數</small></h2>
+    <div class="grid2">
+      <div class="card"><h3>建材營造類指數 vs 加權指數 <small>月底收盤，期初 = 100</small></h3><div class="chart" id="c-stock"></div></div>
+      <div class="card"><h3>相對強弱 <small>建材營造 ÷ 加權指數，期初 = 100</small></h3><div class="chart" id="c-stock-rs"></div></div>
+    </div>
+  </section>
+
+  <section id="table" class="sec">
+    <h2>縣市總表 <small>點欄位標題排序</small></h2>
+    <div class="card"><div class="tablewrap"><table id="county-table"></table></div>
+      <p class="note">單價、租金、收益率為近四季實價登錄中位數；棟數、建照、拍賣為近 12 個月累計。樣本少於 30 筆的欄位以「—」顯示。</p></div>
+  </section>
+
+  <section id="about" class="sec">
+    <h2>資料說明</h2>
+    <div class="card about">
+      <table class="src">
+        <thead><tr><th>指標</th><th>來源</th><th>頻率</th><th>處理方式</th></tr></thead>
+        <tbody>
+          <tr><td>房價、總價、坪數、屋齡、租金</td><td><a href="https://plvr.land.moi.gov.tw/DownloadOpenData" target="_blank" rel="noopener">內政部 實價登錄 批次資料</a></td><td>每 10 日／季</td><td>只取住家用、單一建物的公寓／華廈／大樓／透天／套房；排除親友、特殊關係、債權債務、瑕疵、法拍、持分等備註；單價扣除車位價格與面積；預售屋排除已解約；租金只取整戶出租。依「交易年月」歸期；尚在申報期內的最近一季不顯示，待次季批次資料補齊後才納入。</td></tr>
+          <tr><td>買賣、第一次登記、拍賣、繼承、贈與、信託棟數</td><td><a href="https://statis.moi.gov.tw/micst/webMain.aspx?k=menu" target="_blank" rel="noopener">內政部統計查詢網</a>（建物所有權登記）</td><td>月</td><td>按縣市、登記原因分。</td></tr>
+          <tr><td>建造執照、使用執照</td><td>內政部統計查詢網（國土管理署 核發建築物執照統計）</td><td>月</td><td>取「住宿類(H類)/住宅」件數與樓地板面積。</td></tr>
+          <tr><td>都市地價指數</td><td>內政部統計查詢網</td><td>半年</td><td>112 年上半年 = 100。</td></tr>
+          <tr><td>購置住宅貸款、建築貸款餘額</td><td><a href="https://cpx.cbc.gov.tw/" target="_blank" rel="noopener">中央銀行 金融統計</a></td><td>月</td><td>全體金融機構。</td></tr>
+          <tr><td>新承做購屋貸款金額與利率</td><td><a href="https://www.cbc.gov.tw/tw/lp-302-1.html" target="_blank" rel="noopener">中央銀行 五大銀行新承做放款新聞稿附表</a></td><td>月</td><td>台銀、合庫、土銀、華銀、一銀。</td></tr>
+          <tr><td>10 年期公債殖利率</td><td>中央銀行 資本市場利率</td><td>月</td><td>—</td></tr>
+          <tr><td>臺北市住宅價格月指數</td><td><a href="https://data.taipei/" target="_blank" rel="noopener">臺北市政府資料開放平臺</a></td><td>月</td><td>官方編製之品質調整指數。</td></tr>
+          <tr><td>建材營造類指數</td><td><a href="https://www.twse.com.tw/" target="_blank" rel="noopener">臺灣證券交易所</a></td><td>日（取月底）</td><td>—</td></tr>
+        </tbody>
+      </table>
+      <p>估算月付金只是示意：以縣市中位總價的八成作為貸款、30 年本息平均攤還、五大銀行最新新承做房貸利率計算，不含寬限期、首購優惠與各種補貼。</p>
+      <p>中位數比平均數更不受豪宅影響，但會受「這一季賣的是什麼房子」影響（例如某季大量新案交屋），所以短期波動請搭配官方指數與交易量一起看。</p>
+      <p>本站只描述公開資料，不提供投資建議。內政部不動產資訊平台的房價所得比、貸款負擔率，以及國泰、信義房價指數，目前沒有可以程式化取得的開放格式，所以暫未收錄。</p>
+      <p class="note" id="errors"></p>
+    </div>
+  </section>
+</main>
+
+<footer class="foot"><div class="wrap">台灣不動產市場觀察 · real-estate.moneyflow.tw · 姊妹站：<a href="https://stock.moneyflow.tw">台股資金流</a> · <a href="https://a.moneyflow.tw">全球資產觀察</a></div></footer>
+</body>
+</html>
