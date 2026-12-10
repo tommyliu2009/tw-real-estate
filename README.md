@@ -21,3 +21,6 @@ https://real-estate.moneyflow.tw — 以官方開放資料追蹤台灣房市的�
 - GitHub Pages 從 `main` 分支部署（帳號 Actions 受 billing 鎖定，與姊妹站相同做法）。
 
 前端：`index.html` + `assets/app.js`（ECharts 5.6）+ `assets/style.css`，純靜態。
+
+## 更新排程（2026-12-11 起）
+每日更新改由 Grok Bot 的雲端盒子執行（`box_update.sh`，邏輯在盒子的 `/workspace/moneyflow-sites/update_site.sh`），Windows 工作排程請停用。
