@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://real-estate.moneyflow.tw/sitemap.xml
